@@ -6,6 +6,7 @@ Phase 2 of `roadmap.md`. n8n Community Edition runs in Docker Desktop on Manish'
 - Container `kk-n8n`, image `docker.n8n.io/n8nio/n8n:3.4.4` (pinned with `N8N_VERSION` in `.env`).
 - Editor: http://localhost:5678, bound to `127.0.0.1` only.
 - Data: named volume `kk_n8n_data` (workflows, credentials, Data tables, executions). Survives `docker compose down`.
+- Broker Excel: `data/` mounted **read-only** at `/files/brokers`; file nodes are restricted to that folder (Phase 3).
 - Timezone Asia/Kolkata; telemetry off; Code nodes cannot read environment variables.
 
 ## Start / stop
@@ -34,4 +35,3 @@ Change `N8N_VERSION` in `.env`, then `docker compose pull` and `docker compose u
 - Tunnel + `WEBHOOK_URL` so Telegram / WhatsApp / dashboard can reach n8n.
 - Telegram credential, `kk_faqs` rebuilt from `knowledge/faqs.csv`, bot and dashboard imported from `workflows/*-live.json`.
 - Switch the cloud bot off before the local one receives Telegram updates.
-- Broker Excel mount (`./data:/files/brokers:ro`): only if Manish chooses that option in Phase 3.

@@ -1,13 +1,13 @@
 # Roadmap
 
-Agreed order, 4 Dec 2026. Each phase needs Manish's approval before it starts. Status words: **done** (built and tested), **partly**, **not started**.
+Agreed order, 4 Dec 2026. Each phase needs Manish's approval before it starts. No real message is sent before Phase 8, and then only to Manish's own test numbers (Manish, 4 Dec: no early test send). Status words: **done** (built and tested), **partly**, **not started**.
 
 | # | Phase | Status |
 |---|---|---|
 | 1 | Existing Telegram bot | done (prototype on n8n Cloud) |
 | 2 | Local infrastructure (Docker + n8n) | partly (steps 0–4 done 4 Dec; tunnel and bot move left) |
-| 3 | Real Excel integration | partly |
-| 4 | Prospect processing | not started |
+| 3 | Real Excel integration | done (4 Dec) |
+| 4 | Prospect processing | done for P1 (4 Dec) |
 | 5 | Message personalisation | not started |
 | 6 | Outreach simulation | not started |
 | 7 | Inbound conversation integration | not started (logic exists, Telegram only) |
@@ -38,19 +38,24 @@ Steps 0–4 done 4 Dec 2026 (setup and checks in `local-n8n.md`). Step 5 is left
 5. **Not started.** Later in the phase or when the bot moves: tunnel for webhooks (`WEBHOOK_URL`), re-enter the Telegram credential, rebuild `kk_faqs` from `knowledge/faqs.csv`, switch the cloud bot off.
 PostgreSQL: not in this phase unless needed.
 
-## 3. Real Excel integration: partly
-Done: xlsx reader proven on a generated test file (3 rows → 3 items, columns kept). The broker file has been inspected (counts only): 453 brokers, columns `Broker Name, Name, Address, City, State, pin code, Number, Emails, Status`.
-Remaining:
-- Decide how n8n gets the file. With local n8n the simplest is mounting the local `data/` folder read-only into the container; Google Drive was the plan for n8n Cloud. **Manish decides.**
-- Point the reader at the right sheet (`Brokers`), validate required fields (Name, Number), flag missing / invalid values without changing the source.
-- Note: `data/Filter Data.xlsx` is a working copy that was reduced to one tab on 26 Nov at Manish's request; Manish keeps the original 3-tab file separately. From now on the source file is only read.
+## 3. Real Excel integration: done
+Done 4 Dec 2026 (details in `outreach.md`):
+- **How n8n gets the file:** Manish chose the local folder. `data/` is mounted **read-only** at `/files/brokers` and n8n file nodes may only use that folder (`N8N_RESTRICT_FILE_ACCESS_TO`). A test write from inside the container was refused.
+- The outreach workflow reads `Filter Data.xlsx`, sheet `Brokers`: **453 items**, all 9 columns unchanged.
+- Field checks add `_valid`, `_issues`, `_notes` without changing the source: Broker Name, Name, Number required; number must be an Indian mobile. Result: 452 valid, 1 flagged (row 421, number missing); 2 emails without `@` (note only, not blocking).
+- The same counts were checked independently on the file outside n8n.
+- Note: `data/Filter Data.xlsx` is a working copy that was reduced to one tab on 26 Nov at Manish's request; Manish keeps the original 3-tab file separately. The source file is only read.
 
-## 4. Prospect processing: not started
-- Normalise numbers to `+91XXXXXXXXXX` in new fields (source stays as is); flag the 1 empty number and non-10-digit values.
-- Mark duplicates (30 repeated numbers in the current file) so each number is contacted once.
-- Prospect store (n8n Data table first, PostgreSQL if needed): one row per number with prospect status, **consent status**, STOP status, source row.
-- Exclude ineligible contacts: no consent record, opted out, invalid number, duplicate.
-- Decide who is in scope (all, by city, the 37 `P1` rows).
+## 4. Prospect processing: done for P1
+Done 4 Dec 2026. **Scope: only the 37 rows marked `P1`** (Manish, 4 Dec; 33 written `P1`, 4 `p1`). Details in `outreach.md`.
+- Numbers turned into `+91XXXXXXXXXX` in the prospect table; the source file is unchanged.
+- Repeated numbers merged: 37 P1 rows give **36 prospects** (1 number appears twice; its extra Excel row is kept in `duplicate_rows`).
+- Prospect store: n8n Data table `kk_prospects` (local), one row per phone: name, broker, city, scope, source row, consent, opt-out, eligibility, outreach status.
+- Eligibility: all 36 are `pending_consent` because there is **no opt-in record** in the file. `excluded` for opt-out or refused consent; `eligible` only when consent is `yes`.
+- Re-running is safe: rows are updated by phone, never added twice (tested: 36 before and after), and consent, opt-out and outreach status are kept from earlier runs.
+- Cities: Ranchi 16, Bokaro 10, Dhanbad 10.
+
+Open: how consent gets recorded (by hand in `kk_prospects`, or a separate list), and whether STOP replies from the bot will set `opted_out` (Phase 7). Rows that leave P1 later are not removed automatically.
 
 ## 5. Message personalisation: not started
 - Store the approved introduction message as the template (today: `knowledge/opening_message.md`, Version A, DRAFT, variable `{{1}}` = first name).

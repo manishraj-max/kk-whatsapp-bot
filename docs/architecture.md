@@ -57,7 +57,7 @@ Windows 11
      └─ docker compose project "kk"
          ├─ n8n Community Edition   port bound to 127.0.0.1:5678 only
          │    └─ volume n8n_data     (workflows, credentials, Data tables, executions)
-         │    └─ ./data mounted read-only (optional, for the broker Excel)
+         │    └─ ./data mounted read-only at /files/brokers (broker Excel)
          └─ PostgreSQL              only when needed (see below)
  └─ Claude Code ──MCP──► local n8n (http://localhost:5678)
  └─ Tunnel (planned) ──► public HTTPS for webhook paths only (Telegram, WhatsApp, dashboard)

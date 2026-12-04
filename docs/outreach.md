@@ -44,10 +44,36 @@ Test run (execution 219): file 17.2 kB → **3 items** out of the reader → **3
 - Some `Emails` cells hold `-` or a phone number.
 - This is a **working copy**: Manish's original had 3 tabs (Bokaro, Ranchi, Dhanbad), each holding the same 453 rows with a city filter. At Manish's request on 26 Nov it was reduced to one tab with the filter removed (cell data verified identical). Manish keeps the original. From now on the file is only read, never written.
 
-## Next for this workflow (needs approval)
-1. Decide how the file reaches n8n: with local n8n (Phase 2) a read-only mount of `data/` is simplest; Google Drive was the n8n Cloud plan (Drive credential never created).
-2. Replace the two `TEST:` nodes with the real source; keep the binary field `data` and sheet `Brokers`.
-3. Run once and confirm 453 items with columns unchanged.
-Then Phase 4 (eligibility) per `docs/roadmap.md`.
+## Phase 3: real file (4 Dec, local n8n `MDUSHvS0i6TL4HKy`)
+The two `TEST:` nodes are gone. The workflow now is:
+
+| Node | What it does |
+|---|---|
+| Run (manual) | starts a run only when clicked in n8n |
+| Read broker file (read-only) | reads `/files/brokers/Filter Data.xlsx` (= `data/` on the PC, mounted read-only) |
+| Read broker records (xlsx) | sheet `Brokers`, one item per row, header row = column names, empty cells kept |
+| Check fields | keeps every column unchanged, adds `_excel_row`, `_item_index`, `_valid`, `_issues`, `_notes` |
+| Summary (counts only) | one item with counts and flagged row numbers, no names or numbers |
+
+Rules in Check fields: `Broker Name`, `Name`, `Number` required; the number must be a 10-digit Indian mobile (6–9 first, `+91` or `0` prefix allowed). Email problems are notes only. Duplicates and number formatting are Phase 4.
+
+Run (execution 2): **453 total, 452 valid, 1 flagged** (row 421: number missing), 2 emails without `@`. Matches an independent count on the file.
+
+
+## Phase 4: P1 prospects (4 Dec)
+Three more steps after Check fields, then the summary:
+
+| Node | What it does |
+|---|---|
+| Get existing prospects | reads `kk_prospects` once, so consent / opt-out / outreach status set earlier are kept |
+| Build prospects | keeps only `Status` = P1 (any case), number to `+91XXXXXXXXXX`, one prospect per number (extra rows listed in `duplicate_rows`), sets eligibility |
+| Save prospects | upsert into `kk_prospects` matched on `phone` |
+| Summary (counts only) | file counts + prospect counts, no names or numbers |
+
+`kk_prospects` (Data table `M7sQP8Lyz1rNi7vk`, local n8n): `phone, name, broker_name, city, scope, source_row, duplicate_rows, consent_status (unknown/yes/no), opted_out, eligibility (pending_consent/eligible/excluded), eligibility_reason, outreach_status (not_contacted)`.
+
+Runs 3–5: 37 P1 rows → **36 prospects**, 1 duplicate row merged, 0 unusable, all `pending_consent`. Runs 4 and 5 found 36 rows before and saved 36, so re-running adds nothing. Matches an independent count on the file.
+
+Next: Phase 5 (personalised previews of the approved intro, no sending).
 
 Broker data contains names, phone numbers and emails, so it stays in n8n and `data/` and never goes into this repo.

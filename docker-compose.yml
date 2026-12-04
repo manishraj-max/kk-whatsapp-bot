@@ -24,11 +24,11 @@ services:
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
       # Public HTTPS address for webhooks (Telegram, WhatsApp, dashboard) once a tunnel exists:
       # - WEBHOOK_URL=${WEBHOOK_URL}
-      # Broker Excel, read-only (Phase 3, only if Manish chooses the local-folder option):
-      # - N8N_RESTRICT_FILE_ACCESS_TO=/files/brokers
+      # Broker Excel, read-only (Phase 3, chosen 4 Dec): n8n file nodes may only touch this folder
+      - N8N_RESTRICT_FILE_ACCESS_TO=/files/brokers
     volumes:
       - n8n_data:/home/node/.n8n        # workflows, credentials, Data tables, executions
-      # - ./data:/files/brokers:ro
+      - ./data:/files/brokers:ro       # read-only: n8n can read the broker file, never change it
 
 volumes:
   n8n_data:

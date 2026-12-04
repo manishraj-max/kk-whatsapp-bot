@@ -40,8 +40,8 @@ Status (4 Dec 2026): **Telegram prototype done** on n8n Cloud (trial); **outboun
 |---|---|
 | 1 Telegram bot: start + buttons, keywords, refusal, STOP, hand-off, booking, chat log, dashboard | ✅ done and tested 23–26 Nov (n8n `pcJZgD9Phn5ipV0T`, dashboard `Ccx6KX9AX1qExr01`) |
 | 2 Local Docker n8n + MCP | partly: n8n 3.4.4 running, MCP connected, outreach re-run OK (4 Dec); tunnel + bot move left |
-| 3 Real Excel | partly: reader proven on synthetic file, real file inspected; delivery method open |
-| 4 Prospect processing (numbers, duplicates, consent, eligibility) | not started |
+| 3 Real Excel | ✅ done 4 Dec: 453 brokers read from `data/` (read-only), 452 valid, 1 missing number |
+| 4 Prospect processing (numbers, duplicates, consent, eligibility) | ✅ done for P1 4 Dec: 36 prospects in `kk_prospects`, all waiting for consent |
 | 5 Personalised intro previews | not started |
 | 6 Outreach simulation | not started |
 | 7 Inbound replies through the bot logic | not started |
