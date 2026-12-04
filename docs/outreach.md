@@ -70,9 +70,11 @@ Three more steps after Check fields, then the summary:
 | Save prospects | upsert into `kk_prospects` matched on `phone` |
 | Summary (counts only) | file counts + prospect counts, no names or numbers |
 
-`kk_prospects` (Data table `M7sQP8Lyz1rNi7vk`, local n8n): `phone, name, broker_name, city, scope, source_row, duplicate_rows, consent_status (unknown/yes/no), opted_out, eligibility (pending_consent/eligible/excluded), eligibility_reason, outreach_status (not_contacted)`.
+`kk_prospects` (Data table `M7sQP8Lyz1rNi7vk`, local n8n): `phone, name, broker_name, city, scope, source_row, duplicate_rows, consent_status (unknown/yes/no), consent_source, consent_recorded_on, opted_out, eligibility (pending_consent/eligible/excluded), eligibility_reason, outreach_status (not_contacted)`.
 
-Runs 3–5: 37 P1 rows → **36 prospects**, 1 duplicate row merged, 0 unusable, all `pending_consent`. Runs 4 and 5 found 36 rows before and saved 36, so re-running adds nothing. Matches an independent count on the file.
+Runs 3–5: 37 P1 rows → **36 prospects**, 1 duplicate row merged, 0 unusable, all `pending_consent`.
+
+Consent (4 Dec): Manish confirmed every broker in the file gave consent. Build prospects now sets `consent_status = yes` with that source and date unless the table already holds a value (a later `no` or opt-out wins). Run 6: **36 consent yes, 36 eligible**; no row lacks the source or date. Runs 4 and 5 found 36 rows before and saved 36, so re-running adds nothing. Matches an independent count on the file.
 
 Next: Phase 5 (personalised previews of the approved intro, no sending).
 

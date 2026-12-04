@@ -2,6 +2,7 @@
 // Local n8n workflow MDUSHvS0i6TL4HKy (n8n Cloud copy: tWEhZAVweZsQYiSU, synthetic test version).
 // Phase 3: read the real broker Excel (read-only mount) -> one item per broker -> field checks.
 // Phase 4: P1 rows -> one prospect per phone in Data table kk_prospects (id M7sQP8Lyz1rNi7vk).
+// Consent: Manish confirmed on 4 Dec 2026 that every broker in the file gave consent.
 // The source file is never changed: n8n sees data/ read-only at /files/brokers.
 // Sends nothing. Broker data stays in n8n and data/, never in this repo.
 import { workflow, node, trigger } from '@n8n/workflow-sdk';
@@ -97,8 +98,15 @@ const buildProspects = node({
       language: 'javaScript',
       jsCode: `// Phase 4: P1 brokers -> one prospect per phone number.
 // Reads every broker from "Check fields" and the rows already in kk_prospects.
-// Keeps consent_status, opted_out and outreach_status from earlier runs; never changes the source file.
+// Keeps consent, opted_out and outreach_status already in the table; never changes the source file.
 const SCOPE = 'P1';
+// File-level consent: Manish confirmed on 4 Dec 2026 that every broker in Filter Data.xlsx gave consent.
+// Used only when the table has no consent value yet (or 'unknown'); a later 'no' or opt-out always wins.
+const FILE_CONSENT = {
+  status: 'yes',
+  source: 'Manish confirmed 2026-12-04: all brokers in Filter Data.xlsx gave consent',
+  on: '2026-12-04',
+};
 const brokers = $('Check fields').all().map(i => i.json);
 const existing = {};
 for (const i of $('Get existing prospects').all()) if (i.json.phone) existing[i.json.phone] = i.json;
@@ -120,7 +128,8 @@ for (const b of inScope) {
 const out = [];
 for (const [phone, { b, dups }] of byPhone) {
   const prev = existing[phone] || {};
-  const consent = prev.consent_status || 'unknown';
+  const kept = prev.consent_status && prev.consent_status !== 'unknown';
+  const consent = kept ? prev.consent_status : FILE_CONSENT.status;
   const optedOut = prev.opted_out === true;
   let eligibility = 'pending_consent', reason = 'no_consent_record';
   if (optedOut) { eligibility = 'excluded'; reason = 'opted_out'; }
@@ -135,6 +144,8 @@ for (const [phone, { b, dups }] of byPhone) {
     source_row: b._excel_row,
     duplicate_rows: dups.join(','),
     consent_status: consent,
+    consent_source: kept ? (prev.consent_source || '') : FILE_CONSENT.source,
+    consent_recorded_on: kept ? (prev.consent_recorded_on || '') : FILE_CONSENT.on,
     opted_out: optedOut,
     eligibility,
     eligibility_reason: reason,

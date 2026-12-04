@@ -7,7 +7,7 @@ Agreed order, 4 Dec 2026. Each phase needs Manish's approval before it starts. N
 | 1 | Existing Telegram bot | done (prototype on n8n Cloud) |
 | 2 | Local infrastructure (Docker + n8n) | partly (steps 0–4 done 4 Dec; tunnel and bot move left) |
 | 3 | Real Excel integration | done (4 Dec) |
-| 4 | Prospect processing | done for P1 (4 Dec) |
+| 4 | Prospect processing | done for P1 (4 Dec): 36 eligible |
 | 5 | Message personalisation | not started |
 | 6 | Outreach simulation | not started |
 | 7 | Inbound conversation integration | not started (logic exists, Telegram only) |
@@ -51,11 +51,12 @@ Done 4 Dec 2026. **Scope: only the 37 rows marked `P1`** (Manish, 4 Dec; 33 writ
 - Numbers turned into `+91XXXXXXXXXX` in the prospect table; the source file is unchanged.
 - Repeated numbers merged: 37 P1 rows give **36 prospects** (1 number appears twice; its extra Excel row is kept in `duplicate_rows`).
 - Prospect store: n8n Data table `kk_prospects` (local), one row per phone: name, broker, city, scope, source row, consent, opt-out, eligibility, outreach status.
-- Eligibility: all 36 are `pending_consent` because there is **no opt-in record** in the file. `excluded` for opt-out or refused consent; `eligible` only when consent is `yes`.
+- **Consent:** Manish confirmed on 4 Dec 2026 that every broker in `Filter Data.xlsx` gave consent. Recorded per prospect as `consent_status = yes`, `consent_source`, `consent_recorded_on`. All 36 are now `eligible`.
+- Eligibility rules: `excluded` for opt-out or consent `no`; `eligible` when consent is `yes`; a later `no` or opt-out always wins over the file-level yes.
 - Re-running is safe: rows are updated by phone, never added twice (tested: 36 before and after), and consent, opt-out and outreach status are kept from earlier runs.
 - Cities: Ranchi 16, Bokaro 10, Dhanbad 10.
 
-Open: how consent gets recorded (by hand in `kk_prospects`, or a separate list), and whether STOP replies from the bot will set `opted_out` (Phase 7). Rows that leave P1 later are not removed automatically.
+Open: keep the proof of how and when each broker agreed (Meta can ask for it; Phase 10), and whether STOP replies from the bot will set `opted_out` (Phase 7). Rows that leave P1 later are not removed automatically.
 
 ## 5. Message personalisation: not started
 - Store the approved introduction message as the template (today: `knowledge/opening_message.md`, Version A, DRAFT, variable `{{1}}` = first name).
