@@ -1,0 +1,35 @@
+# Local n8n Community Edition for the KK project (Phase 2).
+# Start:  docker compose up -d      Stop: docker compose down      Logs: docker compose logs -f n8n
+# Editor: http://localhost:5678 (only reachable from this PC).
+# Secrets come from .env (git-ignored); copy .env.example to .env first.
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-latest}
+    container_name: kk-n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"          # localhost only; never 0.0.0.0
+    environment:
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:?set N8N_ENCRYPTION_KEY in .env}
+      - GENERIC_TIMEZONE=Asia/Kolkata
+      - TZ=Asia/Kolkata
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=true
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      # Public HTTPS address for webhooks (Telegram, WhatsApp, dashboard) once a tunnel exists:
+      # - WEBHOOK_URL=${WEBHOOK_URL}
+      # Broker Excel, read-only (Phase 3, only if Manish chooses the local-folder option):
+      # - N8N_RESTRICT_FILE_ACCESS_TO=/files/brokers
+    volumes:
+      - n8n_data:/home/node/.n8n        # workflows, credentials, Data tables, executions
+      # - ./data:/files/brokers:ro
+
+volumes:
+  n8n_data:
+    name: kk_n8n_data

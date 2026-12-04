@@ -1,33 +1,53 @@
-# KK WhatsApp bot
+# KK Stock Trading automation
 
-Private. WhatsApp assistant for a SEBI-registered research analyst's business: answers FAQs with **pre-approved text only**, books meetings, and hands anything else to a human. Built with n8n (workflow), Claude (intent labels only) and a plain-code guardrail.
+Private. Automation for **KK Stock Trading Research** (Kaushal Kumar, SEBI Registered Research Analyst, INH000031587):
+- a chatbot that answers FAQs with **pre-approved text only**, books calls with Kaushal and hands everything else to a human;
+- an outbound workflow that introduces the research service to individual brokers from an Excel database, **as individual traders and potential customers**.
 
-Status: **Telegram prototype** (zero cost: Telegram + n8n + Google Sheet, buttons and keyword matching, no Claude yet). Nothing talks to real leads. All answers are DRAFT until Kaushal and compliance approve.
+Built with n8n. Claude builds and changes the workflows through the n8n MCP; there is no LLM inside the running bot.
+
+Status (4 Dec 2026): **Telegram prototype done** on n8n Cloud (trial); **outbound workflow at milestone 1** (synthetic data, not active); **local Docker n8n not installed yet**; **no WhatsApp yet**. Nothing talks to real leads. All answers and the intro message are DRAFT until Kaushal and compliance approve.
 
 ## Rules
-- The bot picks approved answers; it never writes advice, names stocks or promises returns.
-- No tokens, lead lists, phone numbers or chat logs in this repo.
-- Every n8n change is made through the n8n MCP and the same code is committed to `workflows/` (no secrets inside; credentials are referenced by id only).
+- The bot picks approved answers; it never writes investment advice, names stocks as recommendations, promises returns or personalises advice. Unsupported questions go to a human.
+- Partnership, commission or distribution questions are never handled by automation: they go to Kaushal. The purpose of outreach is never disguised.
+- Official WhatsApp Cloud API only. No production outreach without WhatsApp opt-in, approved templates and compliance review.
+- No tokens, broker data, phone numbers, chat logs or dashboard links in this repo. Real data lives in n8n and in the git-ignored `data/` folder; the broker Excel is only read, never written.
+- Synthetic data for development. Every n8n change is made through the MCP and the same code is kept in `workflows/`.
+
+## Docs
+| File | What |
+|---|---|
+| `docs/architecture.md` | current setup, target Docker setup, channels, constraints |
+| `docs/roadmap.md` | the 10 phases and their status |
+| `docs/local-n8n.md` | local n8n in Docker: start/stop, secrets, MCP |
+| `docs/outreach.md` | outbound broker workflow |
+| `docs/t1-setup.md`, `t2-setup.md`, `t3-setup.md`, `dashboard.md` | how each part of the bot works and was tested |
+| `docs/hedge-roll-algo.md` | separate parked requirement (option stop-and-roll) |
 
 ## Layout
 | Folder | Holds |
 |---|---|
-| `workflows/` | n8n workflow exports (JSON) |
-| `knowledge/` | approved answers (id, topic, text, approved_on) |
-| `guardrail/` | blocked patterns + the test set |
-| `prompts/` | the intent-labelling prompt |
-| `docs/` | architecture, decisions, setup steps |
-| `scripts/` | build the workflows from `knowledge/` |
+| `workflows/` | n8n workflow code: SDK sources, exports, change sets, Route/dashboard code |
+| `knowledge/` | opening message and FAQ answers (source of `kk_faqs`) |
+| `scripts/` | T1 builder and local tests (`node scripts/test_t3_route.js` etc.) |
+| `docs/` | see above |
+| `guardrail/`, `prompts/` | placeholders, empty until needed |
+| `data/` | git-ignored, real broker Excel (local only) |
 
-## Build slices (Telegram prototype first, 23 Nov)
-| Slice | What | Status |
-|---|---|---|
-| T0 | Telegram echo bot in n8n | ✅ works (switch to Active) |
-| T1 | `/start` → opening message + 6 buttons; FAQ answers built from `knowledge/faqs.csv` (`scripts/build_t1.py`; Sheet later) | ✅ live and tested by Manish, 23 Nov (n8n `pcJZgD9Phn5ipV0T`) |
-| T2 | Keyword matching for typed text, advice refusal, STOP memory, hand-off alert to Manish; answers in n8n Data table `kk_faqs` (`docs/t2-setup.md`) | ✅ live and tested by Manish, 23 Nov |
-| T3 | Book a call (demo slots → `kk_bookings`) + log every message (`kk_chat_log`) (`docs/t3-setup.md`) | live 23 Nov, to test |
-| Dash | Control room page: numbers, funnel, charts, and buttons to confirm calls / reply to hand-offs (`docs/dashboard.md`) | live 23 Nov (v2) |
-| T4 | Demo to Kaushal: walk through the flow, collect his answers for the `[ ]` gaps | next |
-| Later | WhatsApp adapter, Claude intent labels, guardrail, pilot (backend and cost decided after the demo) | parked |
+## Status by phase (detail in `docs/roadmap.md`)
+| Phase | Status |
+|---|---|
+| 1 Telegram bot: start + buttons, keywords, refusal, STOP, hand-off, booking, chat log, dashboard | ✅ done and tested 23–26 Nov (n8n `pcJZgD9Phn5ipV0T`, dashboard `Ccx6KX9AX1qExr01`) |
+| 2 Local Docker n8n + MCP | partly: n8n 3.4.4 running, MCP connected, outreach re-run OK (4 Dec); tunnel + bot move left |
+| 3 Real Excel | partly: reader proven on synthetic file, real file inspected; delivery method open |
+| 4 Prospect processing (numbers, duplicates, consent, eligibility) | not started |
+| 5 Personalised intro previews | not started |
+| 6 Outreach simulation | not started |
+| 7 Inbound replies through the bot logic | not started |
+| 8 WhatsApp test integration | not started |
+| 9 End-to-end test | not started |
+| 10 Production readiness | not started |
+| Separate: hedge stop-and-roll algo | parked 26 Nov |
 
-Knowledge: `knowledge/opening_message.md` (Version A, finalised 19 Nov) · `knowledge/faqs.csv` (10 FAQs + hand-off).
+Knowledge: `knowledge/opening_message.md` (Version A, finalised 19 Nov, DRAFT) · `knowledge/faqs.csv` (10 FAQs + hand-off).

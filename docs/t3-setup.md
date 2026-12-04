@@ -34,13 +34,15 @@ Telegram Trigger → 1 Read (opt-out, answers) → 2 Route
 
 Chat logs and bookings hold leads' names and messages, so they stay in n8n and never go into GitHub.
 
-## Test in Telegram (tick each)
-- [ ] Tap **Book a call** → "available at: the times below" + 4 time buttons + Talk to a person
-- [ ] Type "I want to book a call" → same
-- [ ] Tap a time → "✅ Request noted: Tue 24 Nov · 11:00 am…", the menu comes back, you get a 📅 alert
-- [ ] `kk_bookings` has your row (I'll check it)
-- [ ] `kk_chat_log` has a row for each message you sent (I'll check it)
-- [ ] Everything from T2 still works (try "kitna fees")
+## Test in Telegram (tested by Manish 26 Nov, checked in n8n runs 208–214 and dashboard run 212)
+- [x] Tap **Book a call** → "available at: the times below" + 4 time buttons + Talk to a person
+- [ ] Type "I want to book a call" → same (not run on 26 Nov)
+- [x] Tap a time → "✅ Request noted: Tue 24 Nov · 11:00 am…", the menu comes back, you get a 📅 alert
+- [x] `kk_bookings` has your row (row 5, Fri 27 Nov · 11:00 am)
+- [x] `kk_chat_log` has a row for each message you sent
+- [x] Everything from T2 still works (try "kitna fees")
+
+- [x] Dashboard **Confirm and tell them** → booking `confirmed`, lead gets "✅ Your call is confirmed"
 
 ## Files
 - `workflows/t3-route.js`: Route code (same as in n8n)
