@@ -86,6 +86,25 @@ Only the name changes (Manish, 4 Dec). No first name → no preview and `needs_r
 
 Run 7: **36 ready, 0 needs review**, longest 961 / 1024 characters. To read the previews, open `kk_prospects` in n8n (Data tables) and look at `message_preview`.
 
-Next: Phase 6 (simulated sending, no real messages).
+
+## Phase 6: simulated sending (6 Dec, local `fMqGBw6fSohE2SlW`)
+A separate workflow, **"KK - Outreach Send (Simulation)"**, so preparing prospects and sending stay apart. Manual click only; nothing leaves n8n.
+
+| Node | What it does |
+|---|---|
+| Get prospects / Get send history | read `kk_prospects` and `kk_outreach_log` |
+| Select batch | max 10: eligible, consent yes, not opted out, preview ready; skips anyone already sent (key `simulation|phone|template_version`), permanent failures and anyone at 3 tries |
+| Simulate send | no network call; accepted with id `sim.wamid.…`, then sent / delivered / read, or failed (`not_on_whatsapp` permanent, `rate_limited` retried) |
+| Summary (counts only) | picked, outcome, skipped reasons |
+| History rows → Save history | one row per event into `kk_outreach_log` |
+| Prospect updates → Update prospects | `sim_*` columns in `kk_prospects` |
+
+`kk_outreach_log` (Data table `byuGrlml26rAloaX`): `mode, batch_id, idempotency_key, phone, template_version, attempt, event, message_id, error_code, retryable, at`.
+
+Runs 8–13 (6 Dec): picked 10, 10, 10, 9, 3, 0. Final: 32 accepted (read / delivered / sent), 3 stopped after 3 rate-limited tries, 1 not on WhatsApp. Checked in the tables: every prospect has a `sim_status`, no attempt above 3, consent and previews untouched.
+
+To repeat the simulation from scratch: delete the `simulation` rows in `kk_outreach_log` and clear the `sim_*` columns in `kk_prospects` (in the n8n Data tables screen).
+
+Next: Phase 7 (WhatsApp replies through the bot logic) or Phase 8 (Meta test setup), per `docs/roadmap.md`.
 
 Broker data contains names, phone numbers and emails, so it stays in n8n and `data/` and never goes into this repo.

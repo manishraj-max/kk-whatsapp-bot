@@ -43,7 +43,7 @@ Status (4 Dec 2026): **Telegram prototype done** on n8n Cloud (trial); **outboun
 | 3 Real Excel | ✅ done 4 Dec: 453 brokers read from `data/` (read-only), 452 valid, 1 missing number |
 | 4 Prospect processing (numbers, duplicates, consent, eligibility) | ✅ done for P1 4 Dec: 36 prospects in `kk_prospects`, consent confirmed by Manish, all eligible |
 | 5 Personalised intro previews | ✅ done for P1 4 Dec: 36 name-only previews ready (intro still DRAFT) |
-| 6 Outreach simulation | not started |
+| 6 Outreach simulation | ✅ done 6 Dec: 36 simulated (32 through, 3 retry limit, 1 permanent), no repeats, nothing sent |
 | 7 Inbound replies through the bot logic | not started |
 | 8 WhatsApp test integration | not started |
 | 9 End-to-end test | not started |

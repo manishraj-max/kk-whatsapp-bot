@@ -9,7 +9,7 @@ Agreed order, 4 Dec 2026. Each phase needs Manish's approval before it starts. N
 | 3 | Real Excel integration | done (4 Dec) |
 | 4 | Prospect processing | done for P1 (4 Dec): 36 eligible |
 | 5 | Message personalisation | done for P1 (4 Dec): 36 previews ready |
-| 6 | Outreach simulation | not started |
+| 6 | Outreach simulation | done (6 Dec): 36 simulated, nothing sent |
 | 7 | Inbound conversation integration | not started (logic exists, Telegram only) |
 | 8 | WhatsApp test integration | not started |
 | 9 | End-to-end testing | not started |
@@ -67,9 +67,15 @@ Done 4 Dec 2026. **Rule (Manish, 4 Dec): only the name is personalised; nothing 
 - Result (run 7): **36 ready, 0 needs review**, longest 961 characters; all 36 saved in `kk_prospects` (`first_name`, `message_preview`, `preview_status`).
 - No sending.
 
-## 6. Outreach simulation: not started
-- Fake send step returning synthetic message ids; simulated sent / delivered / read / failed.
-- Retry rules, no duplicate sends (idempotency key per prospect + template), full history per prospect.
+## 6. Outreach simulation: done
+Done 6 Dec 2026. Separate workflow "KK - Outreach Send (Simulation)" (local `fMqGBw6fSohE2SlW`, source `workflows/outreach-send-sim.sdk.ts`), manual click only. **Nothing is sent**: no WhatsApp, no network call. Details in `outreach.md`.
+- Picks at most **10 per run**: eligible, consent `yes`, not opted out, preview `ready`.
+- **No duplicate sends:** key `simulation|phone|template_version`; once accepted/sent/delivered/read, never picked again. Simulation keys never block real sends (Phase 8 uses its own mode).
+- **Retries:** temporary failure (rate limited) retried on later runs, max **3 tries**; permanent failure (not on WhatsApp) never retried.
+- Simulated send mimics the WhatsApp Cloud API: accepted with a message id, then sent → delivered → read, or failed (about 5% permanent, 10% temporary).
+- **History:** every event in Data table `kk_outreach_log`; each prospect gets `sim_status`, `sim_message_id`, `sim_attempts`, `sim_last_error`, `sim_last_event_at`.
+- Result (runs 8–13): 10 + 10 + 10 + 9 + 3 picked, then 0. **32 accepted, 3 stopped after 3 tries, 1 permanent failure** = all 36. No one picked after acceptance, no attempt above 3. Re-running the preparation workflow keeps the `sim_*` columns.
+- Real limits to respect in Phase 8: a new WhatsApp number starts at 250 business-initiated conversations per 24 h.
 
 ## 7. Inbound conversation integration: not started
 Reuse the bot: Route logic, `kk_faqs`, STOP, booking, hand-off, chat log, dashboard. New work: a channel-neutral message shape, a WhatsApp adapter, keying contacts by phone number, and a **partnership / commission route to Kaushal** (no such route exists today; those questions currently fall to the general hand-off, which alerts Manish).
