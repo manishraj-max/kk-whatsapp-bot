@@ -76,6 +76,16 @@ Runs 3–5: 37 P1 rows → **36 prospects**, 1 duplicate row merged, 0 unusable,
 
 Consent (4 Dec): Manish confirmed every broker in the file gave consent. Build prospects now sets `consent_status = yes` with that source and date unless the table already holds a value (a later `no` or opt-out wins). Run 6: **36 consent yes, 36 eligible**; no row lacks the source or date. Runs 4 and 5 found 36 rows before and saved 36, so re-running adds nothing. Matches an independent count on the file.
 
-Next: Phase 5 (personalised previews of the approved intro, no sending).
+
+## Phase 5: name-only previews (4 Dec)
+| Node | What it does |
+|---|---|
+| Make previews | fills only `{{1}}` (first name) in the Version A intro (DRAFT), checks the result, sets `first_name`, `preview_status` (ready / needs_review), `preview_issue`, `message_preview`, `template_version` |
+
+Only the name changes (Manish, 4 Dec). No first name → no preview and `needs_review`; type `first_name_override` in `kk_prospects` to fix it. Check the template copy with `node scripts/test_template_sync.js`.
+
+Run 7: **36 ready, 0 needs review**, longest 961 / 1024 characters. To read the previews, open `kk_prospects` in n8n (Data tables) and look at `message_preview`.
+
+Next: Phase 6 (simulated sending, no real messages).
 
 Broker data contains names, phone numbers and emails, so it stays in n8n and `data/` and never goes into this repo.

@@ -8,7 +8,7 @@ Agreed order, 4 Dec 2026. Each phase needs Manish's approval before it starts. N
 | 2 | Local infrastructure (Docker + n8n) | partly (steps 0–4 done 4 Dec; tunnel and bot move left) |
 | 3 | Real Excel integration | done (4 Dec) |
 | 4 | Prospect processing | done for P1 (4 Dec): 36 eligible |
-| 5 | Message personalisation | not started |
+| 5 | Message personalisation | done for P1 (4 Dec): 36 previews ready |
 | 6 | Outreach simulation | not started |
 | 7 | Inbound conversation integration | not started (logic exists, Telegram only) |
 | 8 | WhatsApp test integration | not started |
@@ -58,10 +58,13 @@ Done 4 Dec 2026. **Scope: only the 37 rows marked `P1`** (Manish, 4 Dec; 33 writ
 
 Open: keep the proof of how and when each broker agreed (Meta can ask for it; Phase 10), and whether STOP replies from the bot will set `opted_out` (Phase 7). Rows that leave P1 later are not removed automatically.
 
-## 5. Message personalisation: not started
-- Store the approved introduction message as the template (today: `knowledge/opening_message.md`, Version A, DRAFT, variable `{{1}}` = first name).
-- Fill `{{1}}` from `Name`, with a safe fallback when missing; no other wording changes without approval.
-- Generate previews per prospect; check length, variables filled, disclaimer and STOP line present.
+## 5. Message personalisation: done for P1
+Done 4 Dec 2026. **Rule (Manish, 4 Dec): only the name is personalised; nothing else in the message changes.**
+- Template: `knowledge/opening_message.md`, Version A, still **DRAFT** until Kaushal and compliance sign off. The workflow holds an exact copy (`template_version = A-draft-2026-11-19`); `scripts/test_template_sync.js` fails if the copy and the file ever differ.
+- `{{1}}` = first name: first word of `Name`, titles (Mr, Shri, Dr…) dropped, ALL-CAPS written normally (RAJESH → Rajesh).
+- **No fallback wording.** If there is no usable first name (missing, or only initials like "R.K."), there is no preview: `preview_status = needs_review`. A person types the right name into `first_name_override` in `kk_prospects`; it is used exactly as typed and kept between runs.
+- Checks on every preview: the text equals the template apart from the name, no `{{` left, at most 1024 characters (WhatsApp template limit), disclaimer and STOP line present.
+- Result (run 7): **36 ready, 0 needs review**, longest 961 characters; all 36 saved in `kk_prospects` (`first_name`, `message_preview`, `preview_status`).
 - No sending.
 
 ## 6. Outreach simulation: not started

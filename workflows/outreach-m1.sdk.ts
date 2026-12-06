@@ -3,6 +3,7 @@
 // Phase 3: read the real broker Excel (read-only mount) -> one item per broker -> field checks.
 // Phase 4: P1 rows -> one prospect per phone in Data table kk_prospects (id M7sQP8Lyz1rNi7vk).
 // Consent: Manish confirmed on 4 Dec 2026 that every broker in the file gave consent.
+// Phase 5: name-only intro preview per prospect (template = knowledge/opening_message.md; check: scripts/test_template_sync.js).
 // The source file is never changed: n8n sees data/ read-only at /files/brokers.
 // Sends nothing. Broker data stays in n8n and data/, never in this repo.
 import { workflow, node, trigger } from '@n8n/workflow-sdk';
@@ -150,9 +151,70 @@ for (const [phone, { b, dups }] of byPhone) {
     eligibility,
     eligibility_reason: reason,
     outreach_status: prev.outreach_status || 'not_contacted',
+    first_name_override: String(prev.first_name_override ?? ''), // typed by a person; kept between runs
   } });
 }
 return out;`
+    }
+  }
+});
+
+const makePreviews = node({
+  type: 'n8n-nodes-base.code',
+  version: 2,
+  config: {
+    name: 'Make previews',
+    parameters: {
+      mode: 'runOnceForEachItem',
+      language: 'javaScript',
+      jsCode: `// Phase 5: personalised intro preview. NOTHING IS SENT.
+// Only {{1}} (first name) changes. Every other character is the template in knowledge/opening_message.md,
+// Version A, still DRAFT until Kaushal and his compliance person sign off.
+// No first name -> no preview: preview_status = needs_review (type a first_name_override in kk_prospects).
+const TEMPLATE_VERSION = 'A-draft-2026-11-19';
+const TEMPLATE = "Hi {{1}},\\n\\nDoes your trading look like this?\\n❌ Panic stop-loss hit, then the stock rallies without you\\n❌ Random entry and exit points\\n❌ Trades driven by fear or greed\\n❌ Scalping intraday against machines faster than you\\n❌ Acting on \\"tips\\" you can't verify\\n\\nIf your portfolio keeps slipping, the problem is usually the method, not the market.\\n\\n*KK Stock Trading Research* helps you trade on research, not noise: a clear reason behind every idea, with planned entry, exit and risk levels.\\n\\n📈 *Transforming your speculation into research-based trading.*\\n\\nWould you like to see how it works?\\n\\nKaushal Kumar · SEBI Registered Research Analyst · INH000031587\\n_Investments in the securities market are subject to market risks. Read all related documents carefully before investing. Registration granted by SEBI and certification from NISM in no way guarantee performance of the intermediary or provide any assurance of returns to investors._\\n\\nReply STOP to opt out";
+const MAX_CHARS = 1024; // WhatsApp template body limit
+const TITLES = new Set(['mr', 'mrs', 'ms', 'miss', 'shri', 'sri', 'smt', 'dr', 'ca', 'km', 'kumari']);
+
+const override = String($json.first_name_override ?? '').trim();
+let first = '';
+let issue = '';
+if (override) {
+  first = override; // typed by a person: used exactly as written
+} else {
+  const words = String($json.name ?? '').replace(/\\s+/g, ' ').trim().split(' ').filter(Boolean);
+  while (words.length > 1 && TITLES.has(words[0].replace(/\\.$/, '').toLowerCase())) words.shift();
+  first = words[0] || '';
+  const initialsOnly = /^([A-Za-z]\\.?)+$/.test(first) && first.replace(/\\./g, '').length <= 2;
+  if (!first) issue = 'name_missing';
+  else if (initialsOnly) issue = 'first_name_is_initial';
+  else if (!/^[A-Za-z][A-Za-z'-]*$/.test(first)) issue = 'first_name_unusual';
+  else if (first === first.toUpperCase() || first === first.toLowerCase()) {
+    first = first[0].toUpperCase() + first.slice(1).toLowerCase(); // RAJESH -> Rajesh
+  }
+}
+
+let message = '';
+if (!issue) {
+  message = TEMPLATE.split('{{1}}').join(first);
+  if (message.replace(first, '{{1}}') !== TEMPLATE) issue = 'text_changed'; // proves only the name differs
+  else if (message.includes('{{')) issue = 'placeholder_left';
+  else if ([...message].length > MAX_CHARS) issue = 'too_long';
+  else if (!message.includes('Investments in the securities market are subject to market risks')) issue = 'disclaimer_missing';
+  else if (!message.includes('Reply STOP to opt out')) issue = 'stop_line_missing';
+  if (issue) message = '';
+}
+
+return {
+  json: {
+    ...$json,
+    first_name: first,
+    preview_status: issue ? 'needs_review' : 'ready',
+    preview_issue: issue,
+    message_preview: message,
+    template_version: TEMPLATE_VERSION,
+  }
+};`
     }
   }
 });
@@ -183,7 +245,7 @@ const summary = node({
       language: 'javaScript',
       jsCode: `// Counts only, no names or numbers, so results can be checked without exposing broker data.
 const brokers = $('Check fields').all().map(i => i.json);
-const prospects = $('Build prospects').all().map(i => i.json);
+const prospects = $('Make previews').all().map(i => i.json);
 const tally = (rows, key) => {
   const out = {};
   for (const j of rows) for (const k of String(j[key] ?? '').split(',').filter(Boolean)) out[k] = (out[k] || 0) + 1;
@@ -217,6 +279,15 @@ return [{ json: {
     consent: tally(prospects, 'consent_status'),
     cities: tally(prospects, 'city'),
   },
+  previews: {
+    template_version: prospects[0]?.template_version ?? '',
+    ready: prospects.filter(p => p.preview_status === 'ready').length,
+    needs_review: prospects.filter(p => p.preview_status === 'needs_review').length,
+    issues: tally(prospects, 'preview_issue'),
+    overrides_used: prospects.filter(p => String(p.first_name_override ?? '').trim()).length,
+    longest_chars: Math.max(0, ...prospects.map(p => [...String(p.message_preview ?? '')].length)),
+    ready_and_eligible: prospects.filter(p => p.preview_status === 'ready' && p.eligibility === 'eligible').length,
+  },
 } }];`
     }
   }
@@ -229,5 +300,6 @@ export default workflow('kk-outbound-broker-outreach-dev', 'KK - Outbound Broker
   .to(checkFields)
   .to(getExisting)
   .to(buildProspects)
+  .to(makePreviews)
   .to(saveProspects)
   .to(summary);
