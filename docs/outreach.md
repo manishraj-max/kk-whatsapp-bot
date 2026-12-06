@@ -105,6 +105,6 @@ Runs 8–13 (6 Dec): picked 10, 10, 10, 9, 3, 0. Final: 32 accepted (read / deli
 
 To repeat the simulation from scratch: delete the `simulation` rows in `kk_outreach_log` and clear the `sim_*` columns in `kk_prospects` (in the n8n Data tables screen).
 
-Next: Phase 7 (WhatsApp replies through the bot logic) or Phase 8 (Meta test setup), per `docs/roadmap.md`.
+Replies are handled by the Phase 7 inbound workflow (`whatsapp-inbound.md`). Next: Phase 8 (Meta test setup), per `docs/roadmap.md`.
 
 Broker data contains names, phone numbers and emails, so it stays in n8n and `data/` and never goes into this repo.

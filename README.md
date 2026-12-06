@@ -22,6 +22,7 @@ Status (4 Dec 2026): **Telegram prototype done** on n8n Cloud (trial); **outboun
 | `docs/roadmap.md` | the 10 phases and their status |
 | `docs/local-n8n.md` | local n8n in Docker: start/stop, secrets, MCP |
 | `docs/outreach.md` | outbound broker workflow |
+| `docs/whatsapp-inbound.md` | WhatsApp replies through the bot logic (Phase 7) |
 | `docs/t1-setup.md`, `t2-setup.md`, `t3-setup.md`, `dashboard.md` | how each part of the bot works and was tested |
 | `docs/hedge-roll-algo.md` | separate parked requirement (option stop-and-roll) |
 
@@ -44,10 +45,10 @@ Status (4 Dec 2026): **Telegram prototype done** on n8n Cloud (trial); **outboun
 | 4 Prospect processing (numbers, duplicates, consent, eligibility) | ✅ done for P1 4 Dec: 36 prospects in `kk_prospects`, consent confirmed by Manish, all eligible |
 | 5 Personalised intro previews | ✅ done for P1 4 Dec: 36 name-only previews ready (intro still DRAFT) |
 | 6 Outreach simulation | ✅ done 6 Dec: 36 simulated (32 through, 3 retry limit, 1 permanent), no repeats, nothing sent |
-| 7 Inbound replies through the bot logic | not started |
+| 7 Inbound replies through the bot logic | ✅ done 6 Dec: WhatsApp replies built + logged (`TiZnDKMGEvc2dCT3`), partnership → Kaushal, STOP syncs prospects, nothing sent |
 | 8 WhatsApp test integration | not started |
 | 9 End-to-end test | not started |
 | 10 Production readiness | not started |
 | Separate: hedge stop-and-roll algo | parked 26 Nov |
 
-Knowledge: `knowledge/opening_message.md` (Version A, finalised 19 Nov, DRAFT) · `knowledge/faqs.csv` (10 FAQs + hand-off).
+Knowledge: `knowledge/opening_message.md` (Version A, finalised 19 Nov, DRAFT) · `knowledge/faqs.csv` (10 FAQs + hand-off + partnership).
